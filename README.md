@@ -1,0 +1,82 @@
+# mobilesam
+
+A MobileSAM adapter for `github.com/goloop/segment`, using the ONNX Runtime C
+API. Image embeddings are immutable. Separate requests can decode different
+images concurrently without replacing shared predictor state. The API is under
+development and has no published release.
+
+```go
+engine, err := mobilesam.New("encoder.onnx", "decoder.onnx", 4)
+if err != nil {
+    return err
+}
+defer engine.Close()
+encoded, err := engine.Encode(ctx, img)
+if err != nil {
+    return err
+}
+masks, err := encoded.Segment(ctx, segment.Prompt{
+    Points: []segment.Point{{X: 120, Y: 80, Foreground: true}},
+    Multiple: true,
+})
+```
+
+The decoder accepts foreground/background points and a box hint. Multiple mode
+returns decoder slots 1-3; single mode returns slot 0. Scores are the model's
+quality estimates, not field probabilities. Masks retain original image size.
+Context cancellation interrupts the native run. Closing an engine waits for
+active calls and invalidates its encoded images. Caller-owned source images
+must not be modified while encoding.
+
+Build with CGO, a C compiler and ONNX Runtime 1.31.1 headers/libraries:
+
+```sh
+export CGO_CFLAGS="-I/path/to/onnxruntime/include"
+export CGO_LDFLAGS="-L/path/to/onnxruntime/lib -Wl,-rpath,/path/to/onnxruntime/lib"
+go test ./...
+```
+
+Set `MOBILESAM_MODEL_DIR` for tests with actual encoder/decoder models. Without
+it, native model tests skip; HTTP handler tests still run. Model exports require
+an image encoder with `[1,3,1024,1024]` input and `[1,256,64,64]` embeddings, plus
+a decoder exported with dynamic prompt count and all four masks. See
+[THIRD_PARTY.md](THIRD_PARTY.md) for model provenance and attribution.
+
+The unpublished `segment v0.0.0` dependency must be supplied by a development
+workspace or an alternate modfile. Do not publish this placeholder as a release.
+The Docker build creates a temporary workspace mapping that exact version to
+its `segmentcore` build context; no replacement is committed in go.mod.
+
+## HTTP service
+
+`cmd/segment` runs a reusable sidecar on port 8000. Supply `SEGMENT_SECRET`; a
+blank secret is permitted only with `APP_ENV=dev`. Flags include `--threads`,
+`--encoder`, `--decoder`, `--addr` and `--timeout`. `segment healthcheck` probes
+the default port. Readiness starts after both model sessions have loaded.
+
+`POST /segment` requires `X-Segment-Secret`. Send a base64 PNG/JPEG image with
+integer `x` and `y`, or a `points` array of `{X,Y,Foreground}`. Optional `box` and
+`clip` use `[minX,minY,maxX,maxY]` with exclusive maxima. `box` is a model hint;
+`clip` removes pixels outside that rectangle. `multiple` defaults to true.
+
+Responses have `schema_version:1`, `coordinate_space:"pixel-edges"`, and
+`candidates`, each containing `polygons:[{outer:{points:[[x,y],...]},holes:[]}]`,
+`score` and `pixels`. Rings omit the repeated closing vertex. The first
+foreground point selects its eight-connected component; a background click
+returns no candidate. With only a box or background prompts, all predicted
+foreground is traced. Candidates sort by selected pixel count. Contours are
+exact and are never simplified by the service.
+
+One inference is active at a time; excess work returns 503 with Retry-After.
+One image embedding is cached by content hash. JSON is limited to 12 MiB;
+images to 1048576 pixels and 2048 per side; prompts to 64 points. Invalid input
+returns 400 (oversized JSON: 413), invalid authentication 401, and inference
+cancellation/deadline 504. The default model deadline is 60 seconds. Health is
+available at `GET /health`. Runtime telemetry is disabled after env creation.
+
+The Dockerfile consumes `segmentcore`, `native`, and `models` named contexts.
+`native` contains the official architecture-specific ONNX Runtime directory.
+`models` contains encoder.onnx, decoder.onnx, MobileSAM-LICENSE and
+Pillow-LICENSE. Weights and native binaries are not included in this repository.
+
+MIT - see [LICENSE](LICENSE).

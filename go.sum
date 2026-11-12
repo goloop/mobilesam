@@ -1,0 +1,10 @@
+github.com/goloop/app v1.0.0 h1:d3EFxS97HvcCL3GqOoWE+m+ivK1egaV3BOnQ1j/rxNg=
+github.com/goloop/app v1.0.0/go.mod h1:DHG9WYhJCqxoOw09i+x/VmWh8y0LPRuoHvepwKQ7cS8=
+github.com/goloop/mux v1.4.1 h1:35qpa6LrUomEu1gZ1PSuAHZNHDD0P5Sp3O5CRxcGxuw=
+github.com/goloop/mux v1.4.1/go.mod h1:Ocxn2ixn9SewEWM1d69v31qR8vsMi21vLLFo6cmfarE=
+github.com/goloop/opt/v2 v2.4.1 h1:cuRaajq7SIzkAS4DrtFCBLfKYYRT1qWlzCzqHL4q9/E=
+github.com/goloop/opt/v2 v2.4.1/go.mod h1:ns6m40v1NUBTrbRTB1e8fqCwzIrcTadZItajENdzWiY=
+github.com/goloop/resp/v2 v2.3.2 h1:ytcKgBgioe32dA/3sMojN6GhzHN1z2w73/bpdnMNiGE=
+github.com/goloop/resp/v2 v2.3.2/go.mod h1:+rlKejpOx3NiT4mf7etAIOfKulrDZcnxiX8W9KkhhR4=
+github.com/goloop/scs/v2 v2.1.2 h1:/RarpuG3za/D73CYrVpO8L0viTQA/lNrhslPJ7gJip0=
+github.com/goloop/scs/v2 v2.1.2/go.mod h1:VYdbrrtHdQ/p2ru8/lqJ3ZzRF/VFmgG/7QO74fv8RXk=
