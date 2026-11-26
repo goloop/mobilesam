@@ -1,9 +1,23 @@
+[![deps.dev](https://img.shields.io/badge/deps.dev-insights-4c8dbc)](https://deps.dev/go/github.com%2Fgoloop%2Fmobilesam) [![Go Reference](https://img.shields.io/badge/godoc-reference-blue)](https://pkg.go.dev/github.com/goloop/mobilesam) [![License](https://img.shields.io/badge/license-MIT-brightgreen)](https://github.com/goloop/mobilesam/blob/v0/LICENSE) [![Stay with Ukraine](https://img.shields.io/static/v1?label=Stay%20with&message=Ukraine%20♥&color=ffD700&labelColor=0057B8&style=flat)](https://u24.gov.ua/)
+
 # mobilesam
 
 A MobileSAM adapter for `github.com/goloop/segment`, using the ONNX Runtime C
 API. Image embeddings are immutable. Separate requests can decode different
-images concurrently without replacing shared predictor state. The API is under
-development and has no published release.
+images concurrently without replacing shared predictor state.
+
+## Installation
+
+With Go 1.26 or later, add the module to your project.
+
+```sh
+go get github.com/goloop/mobilesam
+```
+
+Building the adapter also requires a C compiler and ONNX Runtime 1.31.1.
+Set the compiler and linker paths as shown below before building or testing.
+
+## Segment an image
 
 ```go
 engine, err := mobilesam.New("encoder.onnx", "decoder.onnx", 4)
@@ -42,11 +56,6 @@ an image encoder with `[1,3,1024,1024]` input and `[1,256,64,64]` embeddings, pl
 a decoder exported with dynamic prompt count and all four masks. See
 [THIRD_PARTY.md](THIRD_PARTY.md) for model provenance and attribution.
 
-The unpublished `segment v0.0.0` dependency must be supplied by a development
-workspace or an alternate modfile. Do not publish this placeholder as a release.
-The Docker build creates a temporary workspace mapping that exact version to
-its `segmentcore` build context; no replacement is committed in go.mod.
-
 ## HTTP service
 
 `cmd/segment` runs a reusable sidecar on port 8000. Supply `SEGMENT_SECRET`; a
@@ -74,9 +83,17 @@ returns 400 (oversized JSON: 413), invalid authentication 401, and inference
 cancellation/deadline 504. The default model deadline is 60 seconds. Health is
 available at `GET /health`. Runtime telemetry is disabled after env creation.
 
-The Dockerfile consumes `segmentcore`, `native`, and `models` named contexts.
+The Dockerfile consumes two named build contexts, `native` and `models`.
 `native` contains the official architecture-specific ONNX Runtime directory.
 `models` contains encoder.onnx, decoder.onnx, MobileSAM-LICENSE and
 Pillow-LICENSE. Weights and native binaries are not included in this repository.
+
+Build the sidecar from the module root.
+
+```sh
+docker buildx build --load -t mobilesam \
+  --build-context native=/path/to/native \
+  --build-context models=/path/to/models .
+```
 
 MIT - see [LICENSE](LICENSE).

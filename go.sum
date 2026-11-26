@@ -8,3 +8,5 @@ github.com/goloop/resp/v2 v2.3.2 h1:ytcKgBgioe32dA/3sMojN6GhzHN1z2w73/bpdnMNiGE=
 github.com/goloop/resp/v2 v2.3.2/go.mod h1:+rlKejpOx3NiT4mf7etAIOfKulrDZcnxiX8W9KkhhR4=
 github.com/goloop/scs/v2 v2.1.2 h1:/RarpuG3za/D73CYrVpO8L0viTQA/lNrhslPJ7gJip0=
 github.com/goloop/scs/v2 v2.1.2/go.mod h1:VYdbrrtHdQ/p2ru8/lqJ3ZzRF/VFmgG/7QO74fv8RXk=
+github.com/goloop/segment v0.0.0-20261126090056-46543d3aa034 h1:X0HWIxGJ7svQh+vsnsSZPwJEPTX+EojT4nFtor8xZsc=
+github.com/goloop/segment v0.0.0-20261126090056-46543d3aa034/go.mod h1:oPcaOyXTvGLDDI4XTKuGM7RFuehCYsXWWMl2pwvlcPM=
