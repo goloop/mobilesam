@@ -56,10 +56,27 @@ an image encoder with `[1,3,1024,1024]` input and `[1,256,64,64]` embeddings, pl
 a decoder exported with dynamic prompt count and all four masks. See
 [THIRD_PARTY.md](THIRD_PARTY.md) for model provenance and attribution.
 
+## Checking a release
+
+On Linux, use the ONNX Runtime 1.31.1 SDK for the target architecture and the
+trusted encoder and decoder exports. Keep their expected sums from the export
+step with the build inputs. The manifest format is the output of
+`sha256sum encoder.onnx decoder.onnx`, run in the model directory.
+
+```sh
+ORT_ROOT=/absolute/path/to/onnxruntime \
+MOBILESAM_MODEL_DIR=/absolute/path/to/models \
+MOBILESAM_MODEL_SHA256=/absolute/path/to/models.sha256 \
+./scripts/check-release.sh
+```
+
+This builds the sidecar, checks the code and runs the real encoder, decoder
+and HTTP tests without relying on a local Go workspace.
+
 ## HTTP service
 
 `cmd/segment` runs a reusable sidecar on port 8000. Supply `SEGMENT_SECRET`; a
-blank secret is permitted only with `APP_ENV=dev`. Flags include `--threads`,
+blank secret is permitted only with `APP_ENV=dev` and is logged at startup. Flags include `--threads`,
 `--encoder`, `--decoder`, `--addr` and `--timeout`. `segment healthcheck` probes
 the default port. Readiness starts after both model sessions have loaded.
 

@@ -49,9 +49,13 @@ func run() error {
 		return err
 	}
 	defer engine.Close()
-	handler, err := server.New(engine, server.Options{Secret: os.Getenv("SEGMENT_SECRET"), Development: os.Getenv("APP_ENV") == "dev", Timeout: flags.Timeout})
+	secret, development := os.Getenv("SEGMENT_SECRET"), os.Getenv("APP_ENV") == "dev"
+	handler, err := server.New(engine, server.Options{Secret: secret, Development: development, Timeout: flags.Timeout})
 	if err != nil {
 		return fmt.Errorf("segment configuration: %w", err)
+	}
+	if development && secret == "" {
+		log.Print("development mode: the segmentation endpoint has no shared secret")
 	}
 	service := app.New("segment", app.WithShutdownTimeout(10*time.Second))
 	service.Use(app.HTTPServer("http", &http.Server{Addr: flags.Addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: flags.Timeout + 10*time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 * 1024}))
